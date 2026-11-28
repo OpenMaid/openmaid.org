@@ -281,5 +281,38 @@ export default {
 				character_profile: ['line_characters.0'],
 			},
 		},
+		rhapsody: {
+			gameVersion: '1.01.0011',
+			// A character's icon, the small figure the unit lists draw (CB…AC), before its face, its battle portrait and its
+			// profile's first form; a skill's medal; a board's book.
+			thumbnails: {
+				character: ['icon', 'face', 'portrait', 'profile'],
+				skill: ['icon'],
+				world_place: ['picture'],
+				character_profile: ['form_1'],
+				map_object: ['sprite'],
+				board: ['picture'],
+			},
+			columns: {
+				character: [
+					'race',
+					'sex',
+					'element',
+					'base_level',
+					'stats.max_hp',
+					'stats.attack',
+					'stats.magic',
+					'stats.hit',
+					'stats.move',
+				],
+				skill: ['kind', 'subkind', 'element', 'cost', 'max_range'],
+				quest: ['stage', 'kind', 'reward_skill'],
+				stage: ['zone', 'level', 'prerequisite'],
+				map_object: ['skill', 'passable', 'blocks_attacks'],
+				board: ['training_cap_gains.hp', 'training_cap_gains.attack', 'training_cap_gains.magic'],
+				character_board: ['board', 'hp_gain', 'diagonal_skills'],
+				character_profile: ['line_characters.0'],
+			},
+		},
 	},
 };
