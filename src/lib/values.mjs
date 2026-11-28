@@ -270,6 +270,11 @@ export function loadedTables(kind, entity) {
 						.map(({ v, idx }) => labelled(columnLabel(field, idx) ?? `#${idx}`, valueItems(field, v)));
 				const item = (v, idx) => {
 					if (v === null || v === undefined) return [{ text: '—' }];
+					// A pick shows its own value, a link to the record it names (`via`): a cell's "Lock 2", to its quest.
+					if (field.pickKind) {
+						const target = refs.get(`${table.name}.${field.name}:${row.record}`)?.[0]?.target;
+						return valueItems(field, v).map((i) => (target ? { ...i, via: target } : i));
+					}
 					if (!field.refKind) return valueItems(field, v);
 					return refItems(refs.get(`${table.name}.${field.name}:${row.record * values.length + idx}`) ?? [], field, v);
 				};

@@ -3,7 +3,9 @@
 // entity it refers to, an id no entity has, a text of the game in each language it has, or the value as text. A link
 // may have its entity's picture before the name (`thumb`; null keeps the picture's room empty, so names line up), or
 // its entity's icon in the line of text (`icon`, site.config.mjs `linkIcons`: an element's), and its entity's marks
-// after it (OME's export plan §5: a boss is marked "Boss").
+// after it (OME's export plan §5: a boss is marked "Boss"). A value that picks an entity (`via`, OME's export plan §5: a
+// board cell's lock picks one of its board's quests) is its own text as a link to that entity, whose name is the
+// link's tooltip and is read after the text; `label` goes before the text in the link (DataGrid.astro's "Lock 2").
 import Name from './Name.astro';
 import Picture from './Picture.astro';
 
@@ -16,15 +18,28 @@ interface Props {
 		names?: Record<string, string>;
 		thumb?: { file: string; explicit: boolean; darkTile?: boolean; width: number; height: number } | null;
 		icon?: { file: string; explicit: boolean; darkTile?: boolean; width: number; height: number };
+		via?: { url: string; title: string; names: Record<string, string> };
 	};
 	data?: { game: string; revision: string };
+	label?: string;
 }
 
-const { item, data } = Astro.props;
+const { item, data, label } = Astro.props;
+const viaTitle = item.via && (Object.values(item.via.names).join(' / ') || item.via.title);
 ---
 
 {
-	item.entity ? (
+	item.via ? (
+		<a href={item.via.url} title={viaTitle}>
+			{label && `${label} `}
+			{item.text}
+			<span class="sr-only">
+				{' ('}
+				<Name entity={item.via} />
+				{')'}
+			</span>
+		</a>
+	) : item.entity ? (
 		<a href={item.entity.url} class:list={[{ 'ome-thumbed': item.thumb !== undefined || item.icon }]}>
 			{item.thumb !== undefined && (
 				<span class="ome-row-thumb" aria-hidden="true">

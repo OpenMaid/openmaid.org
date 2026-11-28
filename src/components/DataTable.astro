@@ -20,6 +20,7 @@ type Item = {
 	title?: string;
 	names?: Record<string, string>;
 	thumb?: { file: string; explicit: boolean; darkTile?: boolean; width: number; height: number } | null;
+	via?: { url: string; title: string; names: Record<string, string> };
 };
 
 interface Props {

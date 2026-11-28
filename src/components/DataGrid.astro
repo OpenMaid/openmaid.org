@@ -3,8 +3,9 @@
 // column r mod width, as the game lays them out (a 神のラプソディ board's 5 × 5 cells). A cell shows its first column's
 // values, then each other column's under its label; a record the export has no row for is a dashed, empty cell, a place
 // with nothing in it. A cell's kind is its text, not a colour: no four hues side by side in any pair stay apart for a
-// colour-blind reader in both themes (checked 2026-11-28, site plan §23.1), and the text reads in every one. The columns'
-// notes follow the grid, each under its label.
+// colour-blind reader in both themes (checked 2026-11-28, site plan §23.1), and the text reads in every one. A column
+// whose one value picks an entity (`via`: a cell's lock, its board's quest) is a link, its label and value both. The
+// columns' notes follow the grid, each under its label.
 import Label from './Label.astro';
 import Value from './Value.astro';
 
@@ -16,6 +17,7 @@ type Item = {
 	title?: string;
 	names?: Record<string, string>;
 	thumb?: { file: string; explicit: boolean; darkTile?: boolean; width: number; height: number } | null;
+	via?: { url: string; title: string; names: Record<string, string> };
 };
 
 interface Props {
@@ -56,20 +58,27 @@ const noted = columns.filter((column) => column.note);
 										</>
 									))}
 								</span>
-								{columns.slice(1).map(
-									(column, c) =>
-										row.cells[c + 1].length > 0 && (
+								{columns.slice(1).map((column, c) => {
+									const items = row.cells[c + 1];
+									if (items.length === 0) return null;
+									if (items.length === 1 && items[0].via)
+										return (
 											<span class="ome-grid-detail">
-												{text(column)}{' '}
-												{row.cells[c + 1].map((item, i) => (
-													<>
-														{i > 0 && ', '}
-														<Value item={item} data={data} />
-													</>
-												))}
+												<Value item={items[0]} data={data} label={text(column)} />
 											</span>
-										),
-								)}
+										);
+									return (
+										<span class="ome-grid-detail">
+											{text(column)}{' '}
+											{items.map((item, i) => (
+												<>
+													{i > 0 && ', '}
+													<Value item={item} data={data} />
+												</>
+											))}
+										</span>
+									);
+								})}
 							</td>
 						);
 					})}

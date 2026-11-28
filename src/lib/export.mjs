@@ -384,6 +384,9 @@ function fieldOf(row) {
 		column: row.column_index,
 		columns: row.columns ? JSON.parse(row.columns) : null,
 		columnKind: row.column_kind ?? null,
+		// A loaded table's pick (OME's export plan §5): the field keeps its value and refers to a record of this kind,
+		// one of a row of references of a record its entity names (a board cell's lock, one of its board's quests).
+		pickKind: row.pick_kind ?? null,
 		isArray: /\[\d+\]$/.test(row.type),
 	};
 }

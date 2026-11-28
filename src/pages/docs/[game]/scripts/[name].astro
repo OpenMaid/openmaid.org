@@ -1,7 +1,8 @@
 ---
 // One game script (site design §7.2, OME's export design §8.2): what it does and its arguments where OME's notes say,
-// the base script a layer writes over, what calls it and what it calls, the globals it reads and writes, the patch
-// points in it and its waits, from the bundle's scripts.json (OME's script index merged with its notes).
+// the base script an append's script is named after (`layer_of`, by its name alone: AGE never mounts one over the
+// other, and the game's scripts decide which runs), what calls it and what it calls, the globals it reads and writes,
+// the patch points in it and its waits, from the bundle's scripts.json (OME's script index merged with its notes).
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import Prose from '../../../../components/reference/Prose.astro';
 import { reference, referenceGame } from '../../../../lib/reference.mjs';
@@ -35,6 +36,11 @@ const layers = Object.entries(game.scripts ?? {})
 	.map(([other]) => other)
 	.sort();
 const scriptLink = (name: string) => (game.script(name) ? href.script(game.id, name) : null);
+// The append's startup script, `$n$AUTORUN`, which op 0x143 runs after the base scripts.
+const autorun = (() => {
+	const prefix = /^\$\d+\$/.exec(key)?.[0];
+	return prefix && game.script(`${prefix}AUTORUN.BIN`) ? `${prefix}AUTORUN.BIN` : null;
+})();
 const argumentsOf = Object.entries(note?.arguments ?? {}) as [string, string][];
 
 const headings = [
@@ -57,23 +63,35 @@ const headings = [
 	{
 		script.layer_of && (
 			<p>
-				A layer: the game mounts it over{' '}
-				{scriptLink(script.layer_of) ? <a href={scriptLink(script.layer_of)}><code>{scriptName(script.layer_of)}</code></a> : <code>{scriptName(script.layer_of)}</code>}
-				, the base script it writes over.
+				A script of an append, named after the base script{' '}
+				{scriptLink(script.layer_of) ? <a href={scriptLink(script.layer_of)}><code>{scriptName(script.layer_of)}</code></a> : <code>{scriptName(script.layer_of)}</code>}.
+				It is a separate script, with its own id in the append’s catalog, and does not replace{' '}
+				<code>{scriptName(script.layer_of)}</code>: both stay in the game, and the game’s scripts decide when each runs. The
+				append’s {autorun ? <a href={href.script(game.id, autorun)}><code>{scriptName(autorun)}</code></a> : 'startup script'}{' '}
+				may run it at startup, after the base scripts; a hook chain may hold it beside{' '}
+				<code>{scriptName(script.layer_of)}</code>; or a base script may call it as well as{' '}
+				<code>{scriptName(script.layer_of)}</code> or in its place. <a href="#calls">Calls</a> shows what calls it by id.
 			</p>
 		)
 	}
 	{
 		layers.length > 0 && (
 			<p>
-				Layers over it: {layers.map((name, i) => <>{i > 0 && ', '}<a href={href.script(game.id, name)}><code>{scriptName(name)}</code></a></>)}.
+				Scripts of appends named after it: {layers.map((name, i) => <>{i > 0 && ', '}<a href={href.script(game.id, name)}><code>{scriptName(name)}</code></a></>)}.
+				Each is a separate script and leaves this one in place; the game’s scripts decide whether it runs as well as this
+				one or instead.
 			</p>
 		)
 	}
 	{
 		note ? (
 			<>
-				{noteOfBase && <p>What its base script does, from OME’s notes on it:</p>}
+				{noteOfBase && (
+					<p>
+						OME has no note on this script. On <code>{scriptName(script.layer_of)}</code>, the base script it is named after, the
+						notes say:
+					</p>
+				)}
 				<Prose text={note.summary} />
 				<p class="ome-entity-line">Source: <Prose text={note.source} inline /></p>
 				{argumentsOf.length > 0 && (
