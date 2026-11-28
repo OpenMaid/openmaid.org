@@ -285,6 +285,8 @@ export function loadedTables(kind, entity) {
 				note: about,
 				id: heading.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
 				label: heading,
+				// The grid's width where site.config.mjs `grids` draws the table as one (components/DataGrid.astro).
+				grid: table.grid ?? null,
 				columns: [
 					...textColumns.map((field) => ({ label: field.label ?? label(field.name), note: note(field) })),
 					...columns.map((field) => ({

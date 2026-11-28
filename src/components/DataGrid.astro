@@ -1,0 +1,94 @@
+---
+// A table a loader built, drawn as the grid its records make (site.config.mjs `grids`): record r in row r ÷ width,
+// column r mod width, as the game lays them out (a 神のラプソディ board's 5 × 5 cells). A cell shows its first column's
+// values, then each other column's under its label; a record the export has no row for is a dashed, empty cell, a place
+// with nothing in it. A cell's kind is its text, not a colour: no four hues side by side in any pair stay apart for a
+// colour-blind reader in both themes (checked 2026-11-28, site plan §23.1), and the text reads in every one. The columns'
+// notes follow the grid, each under its label.
+import Label from './Label.astro';
+import Value from './Value.astro';
+
+// As DataTable's: a value as `Value` draws it.
+type Item = {
+	text?: string;
+	entity?: { url: string; title: string; names: Record<string, string> };
+	missing?: string;
+	title?: string;
+	names?: Record<string, string>;
+	thumb?: { file: string; explicit: boolean; darkTile?: boolean; width: number; height: number } | null;
+};
+
+interface Props {
+	/** What the grid shows, for a screen reader: the section's heading. */
+	label: string;
+	width: number;
+	/** The table's records: the grid has as many places, in rows of `width`. */
+	records: number;
+	columns: { label: string | { title: string } | null; note?: string | null }[];
+	rows: { label?: string | number | Item | null; cells: Item[][] }[];
+	data?: { game: string; revision: string };
+}
+
+const { label, width, records, columns, rows, data } = Astro.props;
+const byRecord = new Map(rows.map((row) => [Number(row.label), row]));
+const height = Math.ceil(records / width);
+const text = (column: Props['columns'][number]) =>
+	column.label && typeof column.label === 'object' ? column.label.title : (column.label ?? '');
+const noted = columns.filter((column) => column.note);
+---
+
+<table class="ome-grid" aria-label={`${label}: ${width} × ${height}`}>
+	<tbody>
+		{
+			Array.from({ length: height }, (_, y) => (
+				<tr>
+					{Array.from({ length: width }, (_, x) => {
+						const record = y * width + x;
+						const row = byRecord.get(record);
+						if (!row) return <td class="ome-grid-none" title={`#${record}`} />;
+						return (
+							<td title={`#${record}`}>
+								<span class="ome-grid-main">
+									{row.cells[0].map((item, i) => (
+										<>
+											{i > 0 && ', '}
+											<Value item={item} data={data} />
+										</>
+									))}
+								</span>
+								{columns.slice(1).map(
+									(column, c) =>
+										row.cells[c + 1].length > 0 && (
+											<span class="ome-grid-detail">
+												{text(column)}{' '}
+												{row.cells[c + 1].map((item, i) => (
+													<>
+														{i > 0 && ', '}
+														<Value item={item} data={data} />
+													</>
+												))}
+											</span>
+										),
+								)}
+							</td>
+						);
+					})}
+				</tr>
+			))
+		}
+	</tbody>
+</table>
+{
+	noted.length > 0 && (
+		<dl class="ome-grid-notes">
+			{noted.map((column) => (
+				<>
+					<dt>
+						<Label text={text(column)} />
+					</dt>
+					<dd>{column.note}</dd>
+				</>
+			))}
+		</dl>
+	)
+}

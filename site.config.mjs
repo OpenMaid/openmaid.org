@@ -293,6 +293,9 @@ export default {
 				map_object: ['sprite'],
 				board: ['picture'],
 			},
+			// The loaded tables an entity's page draws as a grid, by kind and table, with the grid's width: record r in row
+			// r ÷ width, column r mod width. A character board's cells are ERINIT's 5 × 5 grid, numbered 5 × row + column.
+			grids: { character_board: { cell: 5 } },
 			columns: {
 				character: [
 					'race',

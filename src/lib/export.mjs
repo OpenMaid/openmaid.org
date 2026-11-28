@@ -29,7 +29,7 @@ export function exportRevision(game, dir) {
 	return manifest.revision;
 }
 
-export function readExport({ game, revision, dir, thumbnails = {}, cards = {}, columns = {}, linkIcons = [], darkPictures = {} }) {
+export function readExport({ game, revision, dir, thumbnails = {}, cards = {}, columns = {}, linkIcons = [], darkPictures = {}, grids = {} }) {
 	const file = path.join(dir, `${revision}.sqlite`);
 	if (!fs.existsSync(file))
 		throw new Error(`no export of ${game} revision ${revision} at ${file}: copy OME's export folder there (README.md)`);
@@ -178,6 +178,9 @@ export function readExport({ game, revision, dir, thumbnails = {}, cards = {}, c
 				fields: all('SELECT * FROM loaded_field WHERE kind = ? AND loaded = ? ORDER BY rowid', row.id, t.name).map((f) =>
 					reads(row.id, `${t.name}.${f.name}`, fieldOf(f)),
 				),
+				// The grid's width where site.config.mjs `grids` draws the table as one: record r in row r ÷ width, column
+				// r mod width (a 神のラプソディ board's 5 × 5 cells).
+				grid: grids[row.id]?.[t.name] ?? null,
 				parts: parts
 					.filter((p) => p.kind === row.id && p.loaded === t.name)
 					.map((p) => ({ name: p.name, label: kindLabel(p.name), note: p.note, field: p.field, global: p.global, sameAs: p.same_as })),
@@ -350,6 +353,15 @@ export function readExport({ game, revision, dir, thumbnails = {}, cards = {}, c
 		// A link to an entry of these kinds shows its thumbnail before its name (site.config.mjs `linkIcons`).
 		for (const kind of kinds.filter((kind) => linkIcons.includes(kind.id)))
 			for (const entity of kind.entities) if (entity.thumbnail) entity.icon = entity.thumbnail;
+		// A grid that names no loaded table of the export, or no width, stops the build, as a missing column does.
+		for (const [kindId, tables] of Object.entries(grids)) {
+			for (const [name, width] of Object.entries(tables)) {
+				const table = kinds.find((k) => k.id === kindId)?.loaded.find((t) => t.name === name);
+				if (!table) throw new Error(`site.config.mjs: ${game}'s grid ${kindId}.${name} is no loaded table of the export`);
+				if (!Number.isInteger(width) || width < 1)
+					throw new Error(`site.config.mjs: ${game}'s grid ${kindId}.${name} has width ${width}, not a whole number of at least 1`);
+			}
+		}
 		return { game, revision, info, manifest, languages, packages, kinds, byKey, pictures };
 	} finally {
 		db.close();

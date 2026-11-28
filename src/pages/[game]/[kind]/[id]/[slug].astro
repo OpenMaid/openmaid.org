@@ -11,6 +11,7 @@ import ome from 'virtual:ome';
 import DatabaseSwitches from '../../../../components/DatabaseSwitches.astro';
 import LanguageCredit from '../../../../components/LanguageCredit.astro';
 import DataTable from '../../../../components/DataTable.astro';
+import DataGrid from '../../../../components/DataGrid.astro';
 import Label from '../../../../components/Label.astro';
 import ModderPanel from '../../../../components/ModderPanel.astro';
 import Picture from '../../../../components/Picture.astro';
@@ -194,7 +195,11 @@ const altOf = (caption: string) =>
 			<div data-pagefind-ignore>
 				<h2 id={t.id}>{t.label}</h2>
 				{t.note && <p>{t.note}</p>}
-				<DataTable variant="wide" columns={t.columns} rows={t.rows} rowHeader="#" />
+				{t.grid ? (
+					<DataGrid label={t.label} width={t.grid} records={t.table.records} columns={t.columns} rows={t.rows} data={data} />
+				) : (
+					<DataTable variant="wide" columns={t.columns} rows={t.rows} rowHeader="#" />
+				)}
 			</div>
 		))
 	}

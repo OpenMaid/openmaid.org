@@ -179,6 +179,59 @@
 	text-align: end;
 	font-variant-numeric: tabular-nums;
 }
+/* A loaded table drawn as its grid (src/components/DataGrid.astro): square-ish places a few pixels apart, each cell on
+   the page's raised surface, a place with no cell dashed and empty. Five places fit a phone's width. */
+.sl-markdown-content .ome-grid,
+.ome-grid {
+	display: table;
+	width: auto;
+	border-collapse: separate;
+	border-spacing: 3px;
+	margin-block: 1rem 0.5rem;
+	overflow: visible;
+}
+.ome-grid td {
+	width: 5.5rem;
+	height: 3.5rem;
+	padding: 0.25rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 4px;
+	background-color: var(--sl-color-gray-6);
+	text-align: center;
+	vertical-align: middle;
+	font-size: var(--sl-text-sm);
+	line-height: 1.25;
+}
+.ome-grid td.ome-grid-none {
+	border-style: dashed;
+	background-color: transparent;
+}
+.ome-grid-main {
+	display: block;
+	color: var(--sl-color-white);
+}
+.ome-grid-detail {
+	display: block;
+	font-size: var(--sl-text-xs);
+	color: var(--sl-color-gray-3);
+}
+@media (max-width: 30rem) {
+	.ome-grid td {
+		width: 4rem;
+		height: 3rem;
+		font-size: var(--sl-text-xs);
+	}
+}
+.ome-grid-notes {
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-2);
+}
+.ome-grid-notes dt {
+	font-weight: 600;
+}
+.ome-grid-notes dd {
+	margin: 0 0 0.5rem;
+}
 /* In a row of the infobox: compact and borderless; wider than the row, it scrolls in its own box. */
 .ome-table.ome-nested {
 	display: block;

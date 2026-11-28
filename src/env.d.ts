@@ -28,6 +28,8 @@ declare module 'virtual:ome' {
 			cards?: Record<string, number>;
 			linkIcons?: string[];
 			darkPictures?: Record<string, string[]>;
+			// The loaded tables an entity's page draws as a grid, by kind and table: the grid's width.
+			grids?: Record<string, Record<string, number>>;
 			// The checked copy of its cover (src/lib/covers.mjs), or null.
 			cover: { source: string; name: string; type: string; width: number; height: number } | null;
 		}[];

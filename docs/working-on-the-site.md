@@ -29,7 +29,7 @@ Where the code is:
 
 | Path | What |
 |---|---|
-| `site.config.mjs` | The site's title and address; the OME a deploy builds with (`ome.release`); for each game, its version, translations, thumbnails, link icons, cards, the pictures drawn on a dark tile, and each kind's default list columns |
+| `site.config.mjs` | The site's title and address; the OME a deploy builds with (`ome.release`); for each game, its version, translations, thumbnails, link icons, cards, the pictures drawn on a dark tile, the loaded tables drawn as grids, and each kind's default list columns |
 | `src/lib/` | Code that runs at build time. `export.mjs` reads an export, `database.mjs` makes each game's kinds and entities, `columns.mjs` writes the list files, `format.mjs` and `values.mjs` decide how a value reads, `search-index.mjs` builds the search, `bundle.mjs` and `reference*.mjs` read the bundle |
 | `src/pages/` | The routes: `[game]/[kind]/` for a list, `[game]/[kind]/[id]/[slug]` for an entity, `docs/` for the guides and the reference, `databases/` for the overview |
 | `src/components/` | The components the pages draw with (`Value.astro`, `DataTable.astro`, `Picture.astro`, `Label.astro`, ...) |
@@ -49,7 +49,7 @@ OME decides most of what the database shows, not this repository. Find a change'
 |---|---|
 | A field, kind, reference, picture, note or category that the database shows | OME's `vm-map/entities-<game>.toml`, with references in the registry's `[table.refs]`; then make the export again (§3). OME's `AGENTS.md` and its game data export design say how |
 | A value's name, unit or scale | OME's registry for the game (`vm-map/globals.toml` for Himegari, `vm-map/globals-<game>.toml` for the others) |
-| A list's default columns; a kind's thumbnails, link icons and cards | `site.config.mjs` |
+| A list's default columns; a kind's thumbnails, link icons and cards; a loaded table drawn as a grid | `site.config.mjs` |
 | How a value reads | `src/lib/format.mjs` and the browser code that mirrors it (§6) |
 | A page's layout | `src/pages/`, `src/components/`, `src/styles/site.css` |
 | A guide's text | OME's `docs/modding/`, which the build copies |
