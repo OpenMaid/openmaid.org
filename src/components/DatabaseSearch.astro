@@ -20,7 +20,8 @@ const label = `Search ${title}`;
 const examples = gameData(game)
 	.kinds.slice(0, 3)
 	.map((kind) => kind.label.one.toLowerCase())
-	.map((one) => `${/^[aeiou]/.test(one) ? 'an' : 'a'} ${one}`);
+	// "an" before a vowel's sound: a, e, i, o, and a u not read "you" (a u before a consonant and a vowel is: a unit).
+	.map((one) => `${/^(?:[aeio]|u(?![^aeiou][aeiou]))/.test(one) ? 'an' : 'a'} ${one}`);
 const hint = examples.length ? `A name: ${examples.join(', ')}…` : 'A name…';
 ---
 

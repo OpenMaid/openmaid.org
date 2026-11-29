@@ -372,5 +372,43 @@ export default {
 				character_profile: ['line_characters.0'],
 			},
 		},
+		amayui: {
+			gameVersion: '1.07.0019',
+			// A unit's status face (CA…AB, DRAWSTATUS), before the bestiary's still; an element's badge, its name in colour;
+			// a stage's picture on the stage select; a map object's sprite; the information book's pictures.
+			thumbnails: {
+				unit: ['portrait', 'figure'],
+				element: ['icon'],
+				stage: ['select'],
+				map_object: ['sprite'],
+				glossary_entry: ['picture'],
+				character_profile: ['picture'],
+				topic: ['picture'],
+			},
+			columns: {
+				unit: [
+					'race',
+					'sex',
+					'element',
+					'rank',
+					'start_level',
+					'base_stats.max_hp',
+					'base_stats.physical_attack',
+					'base_stats.magic_attack',
+					'base_stats.agility',
+					'exp_reward',
+				],
+				item: ['category', 'rank', 'element', 'skill', 'prices.0'],
+				skill: ['category', 'cost', 'least_range', 'greatest_range', 'area_size', 'exp_reward'],
+				condition: ['group', 'ward_skill'],
+				equipment_link: ['slot_items', 'skill'],
+				stage: ['labyrinth_id', 'floor_number', 'prerequisite_labyrinth_id', 'prerequisite_floor_number'],
+				world_area: ['kind'],
+				terrain: ['movement_cost', 'required_skill_ids'],
+				map_object: ['use_limit', 'required_skill_id', 'side_1_only'],
+				card: ['type_id', 'item_id', 'item_count'],
+				mission: ['dp_reward', 'money_reward', 'reward_item_id', 'reward_item_count'],
+			},
+		},
 	},
 };

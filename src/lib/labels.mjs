@@ -1,6 +1,6 @@
 // Labels made from the export's names: `granted_skill_id` reads "Granted skill", `max_hp` "Max HP". The export gives
 // names, not words for people; until it gives those (or a language package does), the site makes them here.
-const UPPER = new Set(['hp', 'sp', 'fs', 'id', 'ids', 'exp', 'npc']);
+const UPPER = new Set(['hp', 'sp', 'fs', 'cp', 'id', 'ids', 'exp', 'npc']);
 
 /** A field's or an element's name as words: `drop_chance` is "Drop chance". */
 export function label(name) {
