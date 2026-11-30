@@ -41,7 +41,8 @@ export default {
 				},
 			],
 			// The picture a kind's lists and tooltips show, by the export's picture names, first found first. An explicit
-			// picture is never shown there (site design §8.11).
+			// picture is never shown there (site design §8.11). A kind not named shows its first picture, and one given no
+			// names shows none.
 			// A kind titled by a reference (a recipe, by the item it makes) shows its target's when it has none.
 			thumbnails: {
 				item: ['icon'],
@@ -408,6 +409,45 @@ export default {
 				map_object: ['use_limit', 'required_skill_id', 'side_1_only'],
 				card: ['type_id', 'item_id', 'item_count'],
 				mission: ['dp_reward', 'money_reward', 'reward_item_id', 'reward_item_count'],
+			},
+		},
+		fuukan: {
+			gameVersion: '1.04.0013',
+			// A unit's card (CDC…A), before the status screen's picture, which only the characters who join have; an item's
+			// icon; a glossary entry's and a profile's picture. A formation's plate writes its name, and a place's tag, an arena
+			// match's banner and a trade fact's are strips too wide to read in a list's square, so those show none.
+			thumbnails: {
+				unit: ['card', 'status'],
+				item: ['icon'],
+				glossary_entry: ['picture'],
+				character_profile: ['picture'],
+				formation: [],
+				place: [],
+				arena_match: [],
+				trade_fact: [],
+			},
+			columns: {
+				unit: [
+					'race',
+					'sex',
+					'start_level',
+					'level_cap',
+					'base_stats.0',
+					'base_stats.1',
+					'base_stats.2',
+					'base_stats.3',
+					'base_stats.4',
+					'exp_reward',
+				],
+				item: ['item_class', 'required_skill', 'base_stats.1', 'base_stats.2', 'base_stats.3', 'prices.2'],
+				card: ['kind', 'group', 'ranged', 'area_width', 'area_depth', 'power.1', 'power.3', 'heal', 'skill'],
+				card_combination: ['ingredient_cards'],
+				formation: ['required_item'],
+				quest: ['kind', 'place', 'target', 'count', 'reward_gp', 'reward_items'],
+				place: ['delivery'],
+				arena_match: ['fee', 'repeatable', 'lent_items'],
+				arena_prize: ['medal', 'price', 'limit', 'level', 'required_skill', 'required_skill_level'],
+				trade_fact: ['kind', 'cost', 'prerequisite', 'amount'],
 			},
 		},
 	},

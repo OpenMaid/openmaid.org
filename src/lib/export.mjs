@@ -402,14 +402,16 @@ export function slugify(text, fallback) {
 	return /^\p{N}+$/u.test(slug) ? `${fallback}-${slug}` : slug;
 }
 
-/** The picture a list or a tooltip shows: the first the site's preference names, never an explicit one. */
-function thumbnailOf(pictures, preference = []) {
+/** The picture a list or a tooltip shows: the first the site's preference names, never an explicit one. A kind with no
+ * preference shows its first picture; one whose preference names none shows none. */
+function thumbnailOf(pictures, preference) {
 	const shown = pictures.filter((picture) => !picture.explicit);
+	if (!preference) return shown[0] ?? null;
 	for (const name of preference) {
 		const found = shown.find((picture) => picture.name === name);
 		if (found) return found;
 	}
-	return preference.length ? null : (shown[0] ?? null);
+	return null;
 }
 
 function groupBy(rows, key) {

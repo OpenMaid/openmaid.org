@@ -120,7 +120,8 @@ header has the details). Read the PNGs: a build that passes its check can still 
 - Chrome needs an absolute `--user-data-dir`: given a relative one, it opens a dialog instead of starting.
 - Edge's `--screenshot` flag wrote nothing. The debugging protocol's `Page.captureScreenshot` works.
 - In Git Bash, a `/path` argument to a Windows program is rewritten into a Windows path. Set `MSYS_NO_PATHCONV=1` to
-  pass it unchanged.
+  pass it unchanged, and then give the output folder as a Windows path (`C:\...`): a Git Bash one (`/c/...`) is
+  read on the current drive, as `S:\c\...` (2026-11-30).
 
 **Pressing things on a page.** To check what a press does, send real input through the debugging protocol:
 `Input.dispatchMouseEvent` at a point, and `document.elementFromPoint` to see what is under that point. Don't use
