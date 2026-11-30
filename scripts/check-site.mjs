@@ -27,6 +27,7 @@ import { href, referenceModel } from '../src/lib/reference-model.mjs';
 const dist = process.argv[2] ? path.resolve(process.argv[2]) : fileURLToPath(new URL('../dist/', import.meta.url));
 const failures = [];
 
+const kept = new Map(); // each id and link the pages give, once (keep)
 const pages = new Map(); // "/docs/lua/" -> { file, ids, links, searchable }
 for (const file of walk(dist)) {
 	if (!file.endsWith('.html')) continue;
@@ -35,8 +36,8 @@ for (const file of walk(dist)) {
 	const html = fs.readFileSync(file, 'utf8').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '');
 	pages.set(url, {
 		file: rel,
-		ids: new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((m) => decode(m[1]))),
-		links: [...html.matchAll(/<(?:a|link|img|script|source)\b[^>]*?\s(?:href|src)="([^"]*)"/g)].map((m) => decode(m[1])),
+		ids: new Set([...html.matchAll(/\sid="([^"]*)"/g)].map((m) => keep(decode(m[1])))),
+		links: [...html.matchAll(/<(?:a|link|img|script|source)\b[^>]*?\s(?:href|src)="([^"]*)"/g)].map((m) => keep(decode(m[1]))),
 		searchable: /\sdata-pagefind-body(?:[\s=>])/.test(html),
 		credited: /\sclass="ome-credit"/.test(html),
 	});
@@ -150,6 +151,20 @@ if (failures.length) {
 	for (const failure of failures) console.error(`  ${failure}`);
 	console.error(`check-site: ${failures.length} failure${failures.length === 1 ? '' : 's'}`);
 	process.exit(1);
+}
+
+/**
+ * A string a page's HTML gave, copied out of it and shared with every page that names it. A match is a slice of the
+ * page's whole text and keeps that text alive, so keeping each page's ids and links as matched kept every page's
+ * text: twelve games' build (55,739 pages) outgrew the 4 GiB heap the image gives Node (site plan §28).
+ */
+function keep(value) {
+	let copy = kept.get(value);
+	if (copy === undefined) {
+		copy = Buffer.from(value, 'utf8').toString('utf8');
+		kept.set(copy, copy);
+	}
+	return copy;
 }
 
 function decode(value) {

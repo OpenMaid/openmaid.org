@@ -70,6 +70,10 @@ the work.
   default, `'latest'`, is the newest OME release. So a site that needs something OME has not released cannot deploy
   until OME releases it, or until `ome.release` is set to `'develop'`. A push never deploys (plan §15.5), so pushing
   such work is safe; tagging it is not.
+- **A game's database needs the game in the bundle,** which carries only the games at OME's modding level M3 (OME's
+  `tools/reference_bundle.py`): an entity page's modder panel reads the game's registry from it. Before then the build
+  stops with "the reference bundle has no game <game>". To look at such a database, build with `OME_BUNDLE` naming a
+  bundle that adds the game, as plan §28 did for 天冥のコンキスタ (2026-11-30).
 - **Read a new export table or column tolerantly where that costs little,** so the site still builds against an
   older export. `export.mjs` asks the SQLite file which columns a table has
   (`columnsOf('picture').includes('additive')`) and reads a missing one as its default value.
