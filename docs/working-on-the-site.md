@@ -20,10 +20,10 @@ The site is static. Astro and Starlight build every page ahead of time from two 
   record tables, patch points, events, scripts) and `games.json`, which gives each game's names, support levels and
   cover. A local build makes the bundle from the OME checkout beside this repository and says so:
   `[ome] reference bundle v0.10.1-3-g93324bf7 (93324bf764aa) from ...\age-reimpl`. The version ends in `-dirty` when
-  the checkout has uncommitted changes, so read that line to know which OME a build used. It is `git describe --tags`,
-  which names the newest tag: since OME tagged its FFmpeg build (`deps-ffmpeg-ome-8.1.3-r2`), a checkout of `develop`
-  reads `deps-ffmpeg-ome-8.1.3-r2-<n>-g<commit>`, and so does an export's OME version. The commit in parentheses is
-  what counts (plan §29).
+  the checkout has uncommitted changes, so read that line to know which OME a build used. It is `git describe` of OME's
+  release tags (`v[0-9]*`), as an export's OME version is. Before OME `513dde8b` both took any tag, so a checkout of
+  `develop` older than it reads `deps-ffmpeg-ome-8.1.3-r2-<n>-g<commit>`, after OME's FFmpeg build. The commit in
+  parentheses is what counts (plan §29).
 - **Each game's export**, in `data/<game>/` (README, "Building"). It is the SQLite file OME's `data-export` writes,
   with its pictures and its manifest. It holds the game's data, so it never enters the repository. Neither does the
   translated text it carries, which belongs to its translators.
