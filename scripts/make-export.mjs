@@ -3,9 +3,11 @@
 //   node scripts/make-export.mjs --ome DIR --game GAME --install DIR [--translations DIR] --output DIR
 //
 // 1. In the OME checkout, OME's build tools write what the exporter reads (the opcode table, the game's registry view,
-//    patch points and entity declarations), and the exporter is built. A tracked file the tools rewrite is restored
-//    after them: in a checkout with no extracted scripts, the global reference comes out shorter. The exporter reads
-//    only build/, and the export's OME version (`git describe --dirty`) then names the commit as it is.
+//    patch points and entity declarations), and the exporter is built. The registry view is `globals_build.py
+//    --build-json`'s, which needs no auto map: a checkout with no extracted scripts has none, and since OME 9795d781
+//    `--build` refuses to run without it (site plan §29). A tracked file the tools rewrite is restored after them, so
+//    the exporter reads only build/, and the export's OME version (`git describe --dirty`) then names the commit as
+//    it is.
 // 2. Each translation site.config.mjs lists for the game is imported from its translated install, <translations>/
 //    <language>/, with `omp text import-scripts` and its options, into a language package. The package's manifest is
 //    written first from the config (its id, name and authors, which the site credits); the importer keeps it.
@@ -67,7 +69,8 @@ const changedFiles = () => {
 if (!options['no-build']) {
 	const changedBefore = changedFiles();
 	tool('opcodes_build.py', '--build');
-	tool('globals_build.py', '--game', game, '--build');
+	// The registry view alone: `--build` also writes the tracked global reference, which merges the auto map.
+	tool('globals_build.py', '--game', game, '--build-json');
 	// Without the install's check of each point's site, which reads scripts unpacked from its archives: the export
 	// itself stops at each point it reads, in the install's own catalog, and fails when the boot ends elsewhere.
 	tool('patch_points_build.py', '--game', game, '--build', '--no-install');
