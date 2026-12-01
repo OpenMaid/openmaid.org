@@ -452,11 +452,11 @@ export default {
 		},
 		tenmei: {
 			gameVersion: '1.07.0016',
-			// The character book's picture; a unit's and a class's face, the one every unit list in the game draws.
+			// The character book's picture; a unit's and a class's sprite, the first of its standing frames.
 			thumbnails: {
 				character_profile: ['picture'],
-				unit: ['face'],
-				class: ['face'],
+				unit: ['sprite'],
+				class: ['sprite'],
 			},
 			columns: {
 				unit: [
