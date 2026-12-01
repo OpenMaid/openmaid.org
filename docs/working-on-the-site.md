@@ -20,7 +20,10 @@ The site is static. Astro and Starlight build every page ahead of time from two 
   record tables, patch points, events, scripts) and `games.json`, which gives each game's names, support levels and
   cover. A local build makes the bundle from the OME checkout beside this repository and says so:
   `[ome] reference bundle v0.10.1-3-g93324bf7 (93324bf764aa) from ...\age-reimpl`. The version ends in `-dirty` when
-  the checkout has uncommitted changes, so read that line to know which OME a build used.
+  the checkout has uncommitted changes, so read that line to know which OME a build used. It is `git describe --tags`,
+  which names the newest tag: since OME tagged its FFmpeg build (`deps-ffmpeg-ome-8.1.3-r2`), a checkout of `develop`
+  reads `deps-ffmpeg-ome-8.1.3-r2-<n>-g<commit>`, and so does an export's OME version. The commit in parentheses is
+  what counts (plan §29).
 - **Each game's export**, in `data/<game>/` (README, "Building"). It is the SQLite file OME's `data-export` writes,
   with its pictures and its manifest. It holds the game's data, so it never enters the repository. Neither does the
   translated text it carries, which belongs to its translators.
@@ -73,7 +76,10 @@ the work.
 - **A game's database needs the game in the bundle,** which carries only the games at OME's modding level M3 (OME's
   `tools/reference_bundle.py`): an entity page's modder panel reads the game's registry from it. Before then the build
   stops with "the reference bundle has no game <game>". To look at such a database, build with `OME_BUNDLE` naming a
-  bundle that adds the game, as plan §28 did for 天冥のコンキスタ (2026-11-30).
+  bundle that adds the game, as plan §28 did for 天冥のコンキスタ (2026-11-30) and §29 for 天結いラビリンスマイスター
+  (2026-12-01); §29 says how that bundle was made.
+- **`make-export.mjs` runs `globals_build.py --build-json`, not `--build`:** since OME `9795d781`, `--build` refuses to
+  run without the auto map, which a deploy's fresh checkout never has (plan §29).
 - **Read a new export table or column tolerantly where that costs little,** so the site still builds against an
   older export. `export.mjs` asks the SQLite file which columns a table has
   (`columnsOf('picture').includes('additive')`) and reads a missing one as its default value.
@@ -91,7 +97,8 @@ the work.
    each entity's page, picture and tooltip, the reference pages, and the links into OME's repository, then prints the
    counts (`check-site: 14009 pages, 1419878 links on the site, ... 9826 entities, 4090 reference entries`). Compare
    the counts with a build from before the change (the plan's sections record some). A kind whose entities vanished
-   still passes the check.
+   still passes the check. On every game's build it reads some 3 GB of pages, and on this machine Microsoft Defender
+   scans each as it is read: the thirteen games' check took some 40 minutes, the process all but idle (plan §29).
 4. **Look at it** (§5): serve the build, take screenshots and read them. Look at what the change touches in both
    themes, at a phone's width (390), and with the language switch where the game's text is translated. A list's
    sorting, filters and columns run in the browser, so press them, not only load the page.

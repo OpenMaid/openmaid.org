@@ -503,5 +503,51 @@ export default {
 				terrain: ['adaptation'],
 			},
 		},
+		labyrinth: {
+			gameVersion: '1.03.0010',
+			// A unit's list face (CA…AC, DRAWCHP), which only the characters who join have, before the bestiary's figure; a
+			// map object's sprite; the information book's pictures. A world area's picture is a strip of its scenery
+			// (1600 × 256), too wide to read in a list's square, so it shows none.
+			thumbnails: {
+				unit: ['portrait', 'figure'],
+				map_object: ['sprite'],
+				character_profile: ['picture'],
+				topic: ['picture'],
+				world_area: [],
+			},
+			columns: {
+				unit: [
+					'race',
+					'sex',
+					'element',
+					'start_level',
+					'base_stats.max_hp',
+					'base_stats.physical_attack',
+					'base_stats.magic_attack',
+					'base_stats.agility',
+					'exp_reward',
+				],
+				item: ['category', 'rank', 'element', 'skill', 'prices.1'],
+				skill: ['category', 'least_range', 'greatest_range', 'chance', 'exp_reward'],
+				condition: ['group', 'ward_skill'],
+				race: [
+					'condition_percents.2',
+					'condition_percents.3',
+					'condition_percents.4',
+					'condition_percents.5',
+					'condition_percents.6',
+				],
+				affinity_level: ['percent'],
+				bond: ['character_pair', 'element_pair'],
+				stage: ['labyrinth_id', 'floor_number', 'prerequisite_labyrinth_id', 'prerequisite_floor_number'],
+				terrain: ['movement_cost', 'required_skill_ids'],
+				map_object: ['required_skill_id', 'sparing_skill_ids', 'barrier', 'uses_reset_each_visit'],
+				card: ['type', 'item_id', 'item_count', 'money_minimum', 'money_maximum'],
+				mission: ['kind', 'required_count', 'money_reward', 'reward_item_id', 'reward_item_count'],
+				recipe: ['ingredient_items', 'cost', 'character'],
+				fortune: ['price', 'effects.experience_percent', 'effects.growth_percent', 'effects.drop_rolls'],
+				genma_panel: ['cost'],
+			},
+		},
 	},
 };
