@@ -1,6 +1,7 @@
 ---
 // An entity page (site design §8.2): its name, pictures and kind; an infobox of its published fields; its text; the
-// tables the game's loaders build for it (a stage's enemies and its allies); what refers to it, each list under the
+// tables the game's loaders build for it (a stage's enemies and its allies); the trees its references lead to (a unit's
+// class changes, OME's `follow`); what refers to it, each list under the
 // heading the export gives it ("Dropped by") and, where it names details, as a table of them; the modder panel, which
 // also lists the calls of the game's scripts that name it; and, at its foot, the game data revision it is from and the
 // credit of the translation it shows. Its names and text are in each language the export translates them into, the
@@ -21,7 +22,7 @@ import WidePage from '../../../../components/WidePage.astro';
 import { databaseSidebar, game, games, pictureUrl } from '../../../../lib/database.mjs';
 import { label } from '../../../../lib/labels.mjs';
 import { SOURCE_LANGUAGE } from '../../../../lib/language.mjs';
-import { infobox, loadedTables, referencedBy, texts, translated } from '../../../../lib/values.mjs';
+import { followed, infobox, loadedTables, referencedBy, texts, translated } from '../../../../lib/values.mjs';
 
 export function getStaticPaths() {
 	return games().flatMap((data) =>
@@ -41,6 +42,7 @@ const rows = infobox(kind, entity);
 const text = texts(kind, entity);
 const incoming = referencedBy(data, entity);
 const loaded = loadedTables(kind, entity);
+const trees = followed(data, kind, entity, loaded.map((t) => t.id));
 // The title holds the name in each language it has (src/components/PageTitle.astro), and the page credits the
 // translations it shows: the entity's, and the names of those it links to.
 if (Object.keys(entity.names).length > 1) Astro.locals.omeNames = entity.names;
@@ -48,6 +50,7 @@ const credited = translated([
 	entity,
 	...entity.refs.map((ref: { target: unknown }) => ref.target).filter(Boolean),
 	...entity.referencedBy.map((by: { from: unknown }) => by.from),
+	...trees.flatMap((tree) => tree.entities),
 ]);
 // One picture shown once, under every name it has (a unit's battle_1 and battle_2 are often the same file).
 const pictures = [...Map.groupBy(entity.pictures, (p: { file: string }) => p.file).values()].map((same) => ({
@@ -60,6 +63,7 @@ const headings = [
 	...(rows.length ? [{ depth: 2, slug: 'details', text: 'Details' }] : []),
 	...(text.length ? [{ depth: 2, slug: 'text', text: 'Text' }] : []),
 	...loaded.map((t) => ({ depth: 2, slug: t.id, text: t.label })),
+	...trees.map((t) => ({ depth: 2, slug: t.id, text: t.label })),
 	...(incoming.length ? [{ depth: 2, slug: 'related', text: 'Related' }] : []),
 ];
 const version = data.manifest.game_version ? `, game version ${data.manifest.game_version}` : '';
@@ -200,6 +204,15 @@ const altOf = (caption: string) =>
 				) : (
 					<DataTable variant="wide" columns={t.columns} rows={t.rows} rowHeader="#" />
 				)}
+			</div>
+		))
+	}
+
+	{
+		trees.map((tree) => (
+			<div data-pagefind-ignore>
+				<h2 id={tree.id}>{tree.label}</h2>
+				<DataTable variant="wide" data={data} columns={tree.table.columns} rows={tree.table.rows} />
 			</div>
 		))
 	}

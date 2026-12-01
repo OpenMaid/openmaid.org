@@ -387,10 +387,13 @@ export function translated(entities) {
 	);
 }
 
-/** A field the kind's page shows, by its name; a loaded table's is `table.field`. */
+/** A field the kind's page shows, by its name; a loaded table's is `table.field`. A joined table's field is the kind's
+ * own, its name dotted too (`class_change.texts.0`, OME's export plan §5), so the kind's fields are looked in first. */
 function fieldNamed(kind, name) {
+	const own = kind.fields.find((f) => f.name === name);
+	if (own) return { field: own, table: null };
 	const dot = name.indexOf('.');
-	if (dot < 0) return { field: kind.fields.find((f) => f.name === name) ?? null, table: null };
+	if (dot < 0) return { field: null, table: null };
 	const table = kind.loaded.find((t) => t.name === name.slice(0, dot)) ?? null;
 	return { field: table?.fields.find((f) => f.name === name.slice(dot + 1)) ?? null, table };
 }
@@ -427,6 +430,66 @@ function detailItems(kind, by, detail) {
 }
 
 const itemKey = (item) => item.text ?? item.title ?? item.entity?.url ?? item.missing;
+
+/**
+ * The trees the entity's references lead to (OME's export plan §5, `follow`): for each reference the kind follows, the
+ * entity it names, then each entity of that kind whose reference `through` names it, then each that names one of those,
+ * and so on, depth first and by id, each once (a unit's class changes, from its class on). A row is an entity of the
+ * tree with the export's details beside it, read as a reference's details are; a tree with no row has no table.
+ */
+export function followed(data, kind, entity, taken = []) {
+	const ids = new Set(['details', 'text', 'related', 'modder-data', ...taken]);
+	return kind.follows.flatMap((follow) => {
+		const start = entity.refs.find((ref) => ref.field === follow.field && ref.target)?.target;
+		if (!start) return [];
+		const target = data.kinds.find((k) => k.id === start.kind);
+		const seen = new Set([start]);
+		const rows = [];
+		const walk = (from) => {
+			const next = from.referencedBy
+				.filter((by) => by.field === follow.through && by.from.kind === start.kind)
+				.sort((a, b) => a.from.id - b.from.id);
+			for (const by of next) {
+				if (seen.has(by.from)) continue;
+				seen.add(by.from);
+				rows.push(by);
+				walk(by.from);
+			}
+		};
+		walk(start);
+		if (!rows.length) return [];
+		const base = follow.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'tree';
+		let id = base;
+		for (let n = 2; ids.has(id); n++) id = `${base}-${n}`;
+		ids.add(id);
+		const pictured = rows.some((by) => by.from.thumbnail);
+		return [
+			{
+				id,
+				label: follow.heading,
+				entities: rows.map((by) => by.from),
+				table: {
+					columns: [
+						{ label: target.label.one },
+						...follow.details.map((detail) => ({ label: fieldNamed(target, detail).field?.label ?? label(detail) })),
+					],
+					rows: rows.map((by) => ({
+						label: null,
+						cells: [
+							[
+								{
+									entity: { ...by.from, ...nameWithout(by.from, follow.details) },
+									...(pictured ? { thumb: by.from.thumbnail ?? null } : {}),
+								},
+							],
+							...follow.details.map((detail) => detailItems(target, by, detail)),
+						],
+					})),
+				},
+			},
+		];
+	});
+}
 
 /**
  * What refers to the entity (OME's export plan §5): a list for each referring kind and field, under the heading the

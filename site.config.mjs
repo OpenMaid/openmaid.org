@@ -452,9 +452,11 @@ export default {
 		},
 		tenmei: {
 			gameVersion: '1.07.0016',
-			// The character book's picture, the one picture OME's declarations publish.
+			// The character book's picture; a unit's and a class's face, the one every unit list in the game draws.
 			thumbnails: {
 				character_profile: ['picture'],
+				unit: ['face'],
+				class: ['face'],
 			},
 			columns: {
 				unit: [
@@ -472,7 +474,7 @@ export default {
 					'faction',
 					'default_weapon',
 					'skills',
-					'class_change.source_class',
+					'class_change.source_class.0',
 					'summon_cost',
 					'research_requirement',
 				],

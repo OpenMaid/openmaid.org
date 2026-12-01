@@ -92,6 +92,9 @@ export function readExport({ game, revision, dir, thumbnails = {}, cards = {}, c
 		// The words shown beside a link to an entity whose field is not none (OME's export plan §5): a boss's "Boss".
 		const marks = has('mark') ? all('SELECT kind, field, word FROM mark ORDER BY kind, position') : [];
 		const headings = has('referenced_as') ? all('SELECT kind, field, part, heading, details FROM referenced_as') : [];
+		// The references a kind follows (OME's export plan §5, `follow`): on an entity's page, the tree its reference's
+		// target heads, under a heading and with details; an export from before them has none.
+		const follows = has('follow') ? all('SELECT kind, field, heading, through, details FROM follow ORDER BY kind, rowid') : [];
 		const reads = (kindId, key, field) => {
 			const format = formats.get(`${kindId}:${key}`);
 			field.label = fieldLabels.get(`${kindId}:${key}`)?.text ?? label(field.name);
@@ -167,6 +170,9 @@ export function readExport({ game, revision, dir, thumbnails = {}, cards = {}, c
 					.filter((h) => h.kind === row.id)
 					.map((h) => [`${h.field}:${h.part}`, { heading: h.heading, details: JSON.parse(h.details) }]),
 			),
+			follows: follows
+				.filter((f) => f.kind === row.id)
+				.map((f) => ({ field: f.field, heading: f.heading, through: f.through, details: JSON.parse(f.details) })),
 			// The tables the game's loaders build for each entity (OME's export plan §4.2): a stage's enemies.
 			loaded: all('SELECT name, table_name, scope, records FROM loaded WHERE kind = ? ORDER BY rowid', row.id).map((t) => ({
 				name: t.name,
