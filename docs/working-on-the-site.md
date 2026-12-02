@@ -189,9 +189,10 @@ README "Deploying" describes the workflow, and plan §15 its history. In short:
   hour. Before tagging after a new game or a new release, run the workflow by hand on a branch other than `develop`,
   which builds and checks without deploying; the tag's run then finds its exports in the bucket.
 - The publisher's site may refuse the runner a cover (HTTP 403; all four new games' on 2026-11-28, plan §15.8, and all
-  three on 2026-11-29, §15.9). The build then goes on without it and says "no cover". Put the game's cover in the
-  bucket's `covers/` under the name `fetch-covers.mjs` gave the copy it saved on your desk with the bundle's hash
-  (`<game>.jpg`, or `<game>.png` for a PNG), and only on the user's word, since it writes to the bucket.
+  three on 2026-11-29, §15.9; it gave all three on 2026-12-01, §15.10, and the run kept them in the bucket). The build
+  then goes on without it and says "no cover". Put the game's cover in the bucket's `covers/` under the name
+  `fetch-covers.mjs` gave the copy it saved on your desk with the bundle's hash (`<game>.jpg`, or `<game>.png` for a
+  PNG), and only on the user's word, since it writes to the bucket.
 - The user's server takes the image. Whether it did is for the user to check.
 
 ## 9. Rules that hold here as in OME
