@@ -18,7 +18,7 @@ const named = game.scripts ? Object.values(game.scripts).filter((s: { note?: unk
 	<p>
 		<span lang="ja">{game.titles?.[0] ?? game.title}</span> runs on AGE {game.engineBuild} (script revision{' '}
 		{game.revisions.map((r: string, i: number) => <>{i > 0 && ', '}<code>{r}</code></>)}). Its base mod,{' '}
-		<code>{game.baseMod.id}</code> {game.baseMod.version}, names its cells for Lua and data files and declares its
+		<code>{game.baseMod.id}</code> {game.baseMod.version}, names its cells for {game.dataFiles ? 'Lua and data files' : 'Lua'} and declares its
 		events. The <a href={`/docs/games/${game.id}/`}>game’s modding guide</a> gives what is particular to it
 		{database && <>, and <a href={`/${game.id}/`}>the database</a> its items, units and the rest</>}.
 	</p>

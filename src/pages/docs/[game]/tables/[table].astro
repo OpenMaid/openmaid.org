@@ -52,8 +52,13 @@ const headings = [
 				The game builds it{' '}
 				{table.builtBy === 'boot' ? 'at boot' : <>as it needs it (its <code>built_by</code> is <code>{table.builtBy}</code>)</>}. Record{' '}
 				<var>id</var> is{' '}
-				<code>[{table.name}.<var>id</var>]</code> in a data file, <code>{table.name}[<var>id</var>]</code> in OMS and Lua,
-				and a field <code>{table.name}.<var>id</var>.<var>field</var></code>.
+				{game.dataFiles ? (
+					<><code>[{table.name}.<var>id</var>]</code> in a data file, <code>{table.name}[<var>id</var>]</code> in OMS and Lua,
+					and a field <code>{table.name}.<var>id</var>.<var>field</var></code>.</>
+				) : (
+					<><code>{table.name}[<var>id</var>]</code> in OMS and Lua, and a field{' '}
+					<code>{table.name}[<var>id</var>].<var>field</var></code>.</>
+				)}
 			</p>
 		)
 	}
@@ -74,11 +79,13 @@ const headings = [
 
 	<h2 id="fields">Fields</h2>
 	<p>
-		Each field is a global, one cell per record, named under the field. The last column is what a data file may write
-		to it, as the base mod <code>{game.baseMod.id}</code>’s shape says.
+		Each field is a global, one cell per record, named under the field.{' '}
+		{game.dataFiles
+			? <>The last column is what a data file may write to it, as the base mod <code>{game.baseMod.id}</code>’s shape says.</>
+			: <>The base mod <code>{game.baseMod.id}</code> takes no data file, so a mod changes them from <a href="/docs/lua/">Lua</a> or a script.</>}
 	</p>
 	<table class="ome-ref">
-		<thead><tr><th>Field and its global</th><th>Type</th><th>Refers to</th><th>In a data file</th></tr></thead>
+		<thead><tr><th>Field and its global</th><th>Type</th><th>Refers to</th>{game.dataFiles && <th>In a data file</th>}</tr></thead>
 		<tbody>
 			{table.fields.map((field) => (
 				<tr>
@@ -88,7 +95,7 @@ const headings = [
 					</td>
 					<td>{field.type ? <code>{field.type}</code> : '—'}</td>
 					<td class='ome-nowrap'>{field.ref === 'picture' ? <span title='a packed resource id'>a picture</span> : field.ref ? (refTarget(field.ref) ? <a href={refTarget(field.ref)}>{field.ref}</a> : field.ref) : '—'}</td>
-					<td>{field.dataFile ? <>{field.dataFile.settable ? 'yes' : 'no'}: <Prose text={field.dataFile.text} inline /></> : '—'}</td>
+					{game.dataFiles && <td>{field.dataFile ? <>{field.dataFile.settable ? 'yes' : 'no'}: <Prose text={field.dataFile.text} inline /></> : '—'}</td>}
 				</tr>
 			))}
 		</tbody>

@@ -79,7 +79,10 @@ function gameOf(bundle, game) {
 	const cells = Object.values(registry.cells);
 	const globals = cells.filter((cell) => cell.name).sort((a, b) => a.name.localeCompare(b.name));
 	const unnamed = cells.filter((cell) => !cell.name);
-	const shape = bundle.json(`${prefix}shapes/tables.schema.json`).definitions ?? {};
+	// A base mod that takes no data file has no shape (めいどいんばに～'s).
+	const shapeFile = `${prefix}shapes/tables.schema.json`;
+	const dataFiles = bundle.has(shapeFile);
+	const shape = dataFiles ? (bundle.json(shapeFile).definitions ?? {}) : {};
 	const exported = new Set(bundle.json(`${prefix}layout/globals.json`).globals.map((entry) => entry.name));
 	const points = bundle.json(`${prefix}layout/points.json`).points;
 	const events = bundle.names
@@ -133,6 +136,7 @@ function gameOf(bundle, game) {
 		engineBuild: game.engine_build,
 		revisions: game.script_revisions,
 		baseMod: game.base_mod,
+		dataFiles,
 		globals,
 		unnamed,
 		global: (name) => byName.get(name) ?? null,
